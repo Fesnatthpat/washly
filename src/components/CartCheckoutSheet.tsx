@@ -7,6 +7,7 @@ import {
   MapPin,
   Minus,
   Plus,
+  ReceiptText,
   ShoppingBag,
   Tag,
   X,
@@ -36,6 +37,7 @@ interface CartCheckoutSheetProps {
   onUpdateQuantity: (shopId: string, serviceId: string, delta: number) => void;
   addresses: SavedAddress[];
   user: UserProfile;
+  claimedCouponCodes: string[];
   appliedPromoCode: string;
   onPromoCodeChange: (code: string) => void;
   nextOrderId: string;
@@ -56,6 +58,7 @@ export default function CartCheckoutSheet({
   onUpdateQuantity,
   addresses,
   user,
+  claimedCouponCodes,
   appliedPromoCode,
   onPromoCodeChange,
   nextOrderId,
@@ -115,7 +118,13 @@ export default function CartCheckoutSheet({
       ? 0
       : shop.deliveryFee;
 
-  const activeCoupon = PROMO_COUPONS.find(
+  const shopCoupons = shop?.coupons ?? [];
+  const availableCoupons = [...shopCoupons, ...PROMO_COUPONS];
+  const claimedForThisShop = shopCoupons.filter((c) =>
+    claimedCouponCodes.includes(c.code)
+  );
+
+  const activeCoupon = availableCoupons.find(
     (c) => c.code.toUpperCase() === appliedPromoCode.trim().toUpperCase()
   );
 
@@ -464,6 +473,35 @@ export default function CartCheckoutSheet({
                       ใช้โค้ด
                     </button>
                   </div>
+                  {claimedForThisShop.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {claimedForThisShop.map((c) => {
+                        const isSelected =
+                          appliedPromoCode.toUpperCase() ===
+                          c.code.toUpperCase();
+                        return (
+                          <button
+                            key={c.code}
+                            type="button"
+                            onClick={() => {
+                              setPromoInput(c.code);
+                              onPromoCodeChange(c.code);
+                            }}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              isSelected
+                                ? "border-[#1677FF] bg-[#EDF5FF] text-[#0958D9]"
+                                : "border-dashed border-[#93C5FD] bg-white text-[#1677FF] hover:bg-[#F4F9FF]"
+                            }`}
+                          >
+                            <Tag className="h-3 w-3" />
+                            <span>
+                              {c.code} ({c.title})
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   {couponMessage && (
                     <p
                       className={`text-[11px] font-semibold ${
@@ -503,6 +541,138 @@ export default function CartCheckoutSheet({
                   </div>
                 </div>
               </div>
+
+              {/* Detailed Payment Summary / Receipt */}
+              <div className="rounded-2xl bg-white p-3.5 space-y-3 border border-[#E6EDF5]">
+                <h3 className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+                  <ReceiptText className="h-3.5 w-3.5 text-[#1677FF]" />
+                  สรุปรายละเอียดการชำระเงิน
+                </h3>
+
+                {/* Itemized Services */}
+                <div className="space-y-1.5 text-xs">
+                  {detailedItems.map(({ service, quantity }) => (
+                    <div
+                      key={`sum-${service.id}`}
+                      className="flex items-start justify-between gap-2 text-[#334155]"
+                    >
+                      <span className="min-w-0 flex-1">
+                        {service.name}{" "}
+                        <span className="text-[#94A3B8]">
+                          × {quantity} {service.unit}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-medium text-[#111827]">
+                        ฿{(service.price * quantity).toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+
+                  {/* Extra Care Options */}
+                  {detergentObj.price > 0 && (
+                    <div className="flex items-start justify-between gap-2 text-[#64748B]">
+                      <span>น้ำยา: {detergentObj.label}</span>
+                      <span className="shrink-0">+฿{detergentObj.price}</span>
+                    </div>
+                  )}
+                  {scentObj.price > 0 && (
+                    <div className="flex items-start justify-between gap-2 text-[#64748B]">
+                      <span>กลิ่น: {scentObj.label}</span>
+                      <span className="shrink-0">+฿{scentObj.price}</span>
+                    </div>
+                  )}
+                  {finishingObj.price > 0 && (
+                    <div className="flex items-start justify-between gap-2 text-[#64748B]">
+                      <span>{finishingObj.label}</span>
+                      <span className="shrink-0">+฿{finishingObj.price}</span>
+                    </div>
+                  )}
+                  {expressFee > 0 && (
+                    <div className="flex items-start justify-between gap-2 text-[#0958D9]">
+                      <span>บริการซักด่วน 6-8 ชม.</span>
+                      <span className="shrink-0 font-medium">+฿{expressFee}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Delivery & Discount Breakdown */}
+                <div className="space-y-1.5 border-t border-dashed border-[#E2E8F0] pt-2.5 text-xs">
+                  <div className="flex justify-between text-[#64748B]">
+                    <span>ค่าบริการรวม</span>
+                    <span className="text-[#111827]">
+                      ฿{(subtotal + careFee + expressFee).toLocaleString()}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between text-[#64748B]">
+                    <span>
+                      ค่ารับ-ส่งถึงบ้าน
+                      {deliveryFee === 0 && shop.deliveryFee > 0 && (
+                        <span className="ml-1 text-[10px] text-[#10B981]">
+                          (
+                          {activeCoupon?.type === "free_delivery"
+                            ? `โค้ด ${activeCoupon.code}`
+                            : `ครบ ฿${shop.freeDeliveryMin}`}
+                          )
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      {deliveryFee === 0 && shop.deliveryFee > 0 && (
+                        <span className="text-[#94A3B8] line-through">
+                          ฿{shop.deliveryFee}
+                        </span>
+                      )}
+                      <span
+                        className={
+                          deliveryFee === 0
+                            ? "font-semibold text-[#10B981]"
+                            : "text-[#111827]"
+                        }
+                      >
+                        {deliveryFee === 0 ? "ฟรี" : `฿${deliveryFee}`}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between text-[#64748B]">
+                    <span>
+                      ส่วนลด
+                      {activeCoupon && discount > 0 && (
+                        <span className="ml-1 font-mono text-[10px] text-[#10B981]">
+                          ({activeCoupon.code})
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={
+                        discount > 0
+                          ? "font-semibold text-[#10B981]"
+                          : "text-[#94A3B8]"
+                      }
+                    >
+                      {discount > 0 ? `-฿${discount.toLocaleString()}` : "฿0"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Grand Total */}
+                <div className="flex items-center justify-between border-t border-[#E6EDF5] pt-2.5">
+                  <div>
+                    <p className="text-sm font-bold text-[#111827]">
+                      รวมทั้งหมด
+                    </p>
+                    <p className="text-[10px] text-[#64748B]">
+                      ชำระผ่าน{" "}
+                      {PAYMENT_METHODS.find((p) => p.id === paymentMethod)
+                        ?.label ?? "PromptPay QR"}
+                    </p>
+                  </div>
+                  <span className="text-lg font-bold text-[#1677FF]">
+                    ฿{grandTotal.toLocaleString()}
+                  </span>
+                </div>
+              </div>
             </>
           )}
         </div>
@@ -512,7 +682,7 @@ export default function CartCheckoutSheet({
           <div className="border-t border-[#E6EDF5] bg-white px-4 pt-3 pb-5 space-y-2.5">
             <div className="space-y-1 text-xs">
               <div className="flex justify-between text-[#64748B]">
-                <span>ค่าบริการ + ดูแลผ้า</span>
+                <span>ค่าบริการ ({detailedItems.reduce((s, i) => s + i.quantity, 0)} รายการ)</span>
                 <span>฿{(subtotal + careFee + expressFee).toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-[#64748B]">
@@ -523,10 +693,16 @@ export default function CartCheckoutSheet({
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-[#10B981] font-semibold">
-                  <span>ส่วนลด</span>
+                  <span>ส่วนลด ({activeCoupon?.code})</span>
                   <span>-฿{discount.toLocaleString()}</span>
                 </div>
               )}
+              <div className="flex justify-between border-t border-[#F1F5F9] pt-1.5 text-sm font-bold text-[#111827]">
+                <span>ยอดชำระทั้งหมด</span>
+                <span className="text-[#1677FF]">
+                  ฿{grandTotal.toLocaleString()}
+                </span>
+              </div>
             </div>
 
             <button
