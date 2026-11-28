@@ -7,6 +7,7 @@ import {
   Search,
   SlidersHorizontal,
   Star,
+  Users,
   Zap,
 } from "lucide-react";
 import { CATEGORY_FILTERS } from "@/lib/mock-data";
@@ -25,7 +26,7 @@ interface ExploreShopsViewProps {
   onGoToProfile: () => void;
 }
 
-type SortMode = "distance" | "rating" | "price";
+type SortMode = "distance" | "popular" | "rating" | "price";
 
 export default function ExploreShopsView({
   shops,
@@ -59,6 +60,7 @@ export default function ExploreShopsView({
     })
     .sort((a, b) => {
       if (sortBy === "distance") return a.distanceKm - b.distanceKm;
+      if (sortBy === "popular") return b.usageCount - a.usageCount;
       if (sortBy === "rating")
         return b.rating - a.rating || b.reviewCount - a.reviewCount;
       return a.startingPrice - b.startingPrice;
@@ -173,6 +175,7 @@ export default function ExploreShopsView({
                 className="bg-transparent font-semibold text-[#111827] focus:outline-none cursor-pointer"
               >
                 <option value="distance">ใกล้ฉันที่สุด</option>
+                <option value="popular">ยอดใช้บริการสูงสุด</option>
                 <option value="rating">คะแนนสูงสุด</option>
                 <option value="price">ราคาเริ่มต้นต่ำสุด</option>
               </select>
@@ -243,7 +246,7 @@ export default function ExploreShopsView({
                         </span>
                       </div>
                       <p className="text-[11px] text-[#64748B] truncate">
-                        {shop.neighborhood} • {shop.turnaroundText}
+                        {shop.neighborhood} • ใช้บริการ {shop.usageCount.toLocaleString()}+ ครั้ง
                       </p>
                       <div className="pt-1 flex items-center justify-between text-xs">
                         <span className="font-bold text-[#1677FF]">
@@ -396,6 +399,13 @@ export default function ExploreShopsView({
                         <p className="mt-1 md:mt-2 text-[11px] md:text-xs text-[#64748B] line-clamp-1 md:line-clamp-2 leading-relaxed">
                           {shop.tagline}
                         </p>
+
+                        <div className="mt-1.5 md:mt-2.5 inline-flex items-center gap-1 rounded-full bg-[#F1F6FC] px-2 py-0.5 text-[10px] md:text-[11px] font-semibold text-[#0958D9]">
+                          <Users className="h-3 w-3 shrink-0" />
+                          <span>
+                            ใช้บริการแล้ว {shop.usageCount.toLocaleString()}+ ครั้ง
+                          </span>
+                        </div>
                       </div>
 
                       <div className="mt-2 md:mt-3.5 md:border-t md:border-[#F1F5F9] md:pt-3 flex items-center justify-between text-xs">
