@@ -207,7 +207,7 @@ export default function CartCheckoutSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-stretch md:justify-end bg-black/45 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center md:items-stretch md:justify-end bg-black/45 backdrop-blur-xs">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div className="relative z-10 flex max-h-[92dvh] md:max-h-none md:h-full w-full md:max-w-lg flex-col rounded-t-3xl md:rounded-none bg-[#F4F7FB] shadow-2xl animate-sheet overflow-hidden">
         {/* Native Drag Handle (Mobile) & Header */}
@@ -243,7 +243,7 @@ export default function CartCheckoutSheet({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4">
           {!shop || detailedItems.length === 0 ? (
             <div className="py-12 text-center space-y-2">
               <ShoppingBag className="mx-auto h-10 w-10 text-[#CBD5E1]" />
@@ -375,27 +375,27 @@ export default function CartCheckoutSheet({
               </div>
 
               {/* Address & Schedule */}
-              <div className="rounded-2xl bg-white p-3.5 space-y-3 border border-[#E6EDF5]">
+              <div className="rounded-2xl bg-white p-3.5 space-y-3 border border-[#E6EDF5] min-w-0 overflow-hidden">
                 <h3 className="text-xs font-bold text-[#64748B] flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 text-[#1677FF]" />
                   ที่อยู่ & เวลานัดรับผ้า
                 </h3>
-                <div className="grid gap-1.5">
+                <div className="flex flex-col gap-1.5 min-w-0">
                   {addresses.map((addr) => (
                     <button
                       key={addr.id}
                       type="button"
                       onClick={() => setSelectedAddressId(addr.id)}
-                      className={`rounded-xl border p-2.5 text-left cursor-pointer ${
+                      className={`w-full min-w-0 overflow-hidden rounded-xl border p-2.5 text-left cursor-pointer ${
                         activeAddress?.id === addr.id
                           ? "border-[#1677FF] bg-[#EDF5FF]"
                           : "border-[#E2E8F0]"
                       }`}
                     >
-                      <p className="text-xs font-bold text-[#111827]">
+                      <p className="text-xs font-bold text-[#111827] truncate">
                         {addr.label}
                       </p>
-                      <p className="text-[11px] text-[#64748B] truncate">
+                      <p className="text-[11px] text-[#64748B] line-clamp-2 break-words leading-relaxed mt-0.5">
                         {addr.detail}
                       </p>
                     </button>
