@@ -18,7 +18,9 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
+  Ticket,
   Truck,
+  Users,
   X,
 } from "lucide-react";
 import { CartItem, LaundryShop } from "@/lib/types";
@@ -27,6 +29,9 @@ interface ShopDetailViewProps {
   shop: LaundryShop;
   isFavorite: boolean;
   onToggleFavorite: (shopId: string) => void;
+  claimedCouponCodes: string[];
+  onClaimCoupon: (code: string, shopName: string) => void;
+  onApplyShopCoupon: (shopId: string, code: string) => void;
   cartShopId: string | null;
   cartShopName?: string;
   cart: CartItem[];
@@ -39,6 +44,9 @@ export default function ShopDetailView({
   shop,
   isFavorite,
   onToggleFavorite,
+  claimedCouponCodes,
+  onClaimCoupon,
+  onApplyShopCoupon,
   cartShopId,
   cartShopName,
   cart,
@@ -296,6 +304,10 @@ export default function ShopDetailView({
                   </div>
 
                   <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs md:text-sm text-[#475569]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#0958D9]">
+                      <Users className="h-3.5 w-3.5 text-[#1677FF]" />
+                      ใช้บริการแล้ว {shop.usageCount.toLocaleString()}+ ครั้ง
+                    </span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5 text-[#1677FF]" />
                       {shop.openHours}
@@ -334,6 +346,90 @@ export default function ShopDetailView({
                   ตะกร้าปัจจุบันเป็นของร้าน <strong>{cartShopName}</strong> หากเพิ่มรายการร้านนี้
                   ระบบจะสลับตะกร้าเป็นร้าน <strong>{shop.name}</strong> แทน
                 </div>
+              )}
+
+              {/* Shop-Specific Claimable Coupons */}
+              {shop.coupons && shop.coupons.length > 0 && (
+                <section className="md:rounded-3xl md:border md:border-[#E6EDF5] md:bg-white md:p-5 space-y-3 border-t border-[#E6EDF5] pt-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm md:text-base font-bold text-[#111827] flex items-center gap-1.5">
+                      <Ticket className="h-4 w-4 text-[#1677FF]" />
+                      คูปองส่วนลดของร้านนี้
+                    </h2>
+                    <span className="text-[11px] text-[#64748B]">
+                      กดเก็บเพื่อใช้ลดในตะกร้า
+                    </span>
+                  </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {shop.coupons.map((coupon) => {
+                      const isClaimed = claimedCouponCodes.includes(
+                        coupon.code
+                      );
+                      const badgeText =
+                        coupon.type === "percent"
+                          ? `ลด ${coupon.value}%`
+                          : coupon.type === "free_delivery"
+                          ? "ส่งฟรี"
+                          : `ลด ฿${coupon.value}`;
+
+                      return (
+                        <div
+                          key={coupon.code}
+                          className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition-colors ${
+                            isClaimed
+                              ? "border-[#BFDBFE] bg-[#F4F9FF]"
+                              : "border-dashed border-[#93C5FD] bg-[#FAFCFF]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#EDF5FF] text-[#0958D9]">
+                              <span className="text-xs font-extrabold leading-tight">
+                                {badgeText}
+                              </span>
+                              <span className="font-mono text-[9px] text-[#1677FF]">
+                                {coupon.code}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#111827] truncate">
+                                {coupon.title}
+                              </p>
+                              <p className="text-[11px] text-[#64748B] truncate">
+                                {coupon.description}
+                              </p>
+                              <p className="text-[10px] text-[#94A3B8]">
+                                ถึง {coupon.expiresAt}
+                              </p>
+                            </div>
+                          </div>
+
+                          {isClaimed ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onApplyShopCoupon(shop.id, coupon.code)
+                              }
+                              className="shrink-0 rounded-full border border-[#1677FF] bg-white px-3 py-1.5 text-[11px] font-bold text-[#1677FF] hover:bg-[#1677FF] hover:text-white transition-colors cursor-pointer"
+                            >
+                              ใช้เลย
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onClaimCoupon(coupon.code, shop.name)
+                              }
+                              className="shrink-0 rounded-full bg-[#1677FF] px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs hover:bg-[#0958D9] active:scale-95 transition-all cursor-pointer"
+                            >
+                              เก็บคูปอง
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
               )}
 
               {/* Service Menu */}

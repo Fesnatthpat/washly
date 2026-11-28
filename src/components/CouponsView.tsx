@@ -1,18 +1,22 @@
 "use client";
 
-import { Heart, Star, Ticket } from "lucide-react";
+import { Heart, Star, Store, Ticket } from "lucide-react";
 import { PROMO_COUPONS } from "@/lib/mock-data";
-import { LaundryShop } from "@/lib/types";
+import { LaundryShop, PromoCoupon } from "@/lib/types";
 
 interface CouponsViewProps {
+  claimedShopCoupons: PromoCoupon[];
   favoriteShops: LaundryShop[];
   onApplyCoupon: (code: string) => void;
+  onApplyShopCoupon: (shopId: string, code: string) => void;
   onSelectShop: (shopId: string) => void;
 }
 
 export default function CouponsView({
+  claimedShopCoupons,
   favoriteShops,
   onApplyCoupon,
+  onApplyShopCoupon,
   onSelectShop,
 }: CouponsViewProps) {
   return (
@@ -70,6 +74,57 @@ export default function CouponsView({
               </div>
             ))}
           </div>
+        </section>
+
+        {/* Claimed Shop Coupons */}
+        <section className="space-y-3">
+          <h2 className="text-sm md:text-base font-bold text-[#111827] flex items-center gap-1.5">
+            <Store className="h-4 w-4 text-[#1677FF]" />
+            คูปองเฉพาะร้านที่เก็บไว้ ({claimedShopCoupons.length})
+          </h2>
+
+          {claimedShopCoupons.length === 0 ? (
+            <div className="rounded-2xl border border-[#E6EDF5] bg-white p-6 text-center text-xs text-[#64748B]">
+              ยังไม่มีคูปองร้านค้า — เข้าไปที่หน้าร้านซักรีดที่สนใจแล้วกด &ldquo;เก็บคูปอง&rdquo; ได้เลย
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {claimedShopCoupons.map((c) => (
+                <div
+                  key={c.code}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#BFDBFE] bg-[#F8FBFF] p-3.5 shadow-2xs"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-xs font-bold text-[#1677FF]">
+                        {c.code}
+                      </span>
+                      {c.shopName && (
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#475569] border border-[#E2E8F0] truncate">
+                          {c.shopName}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1 text-sm font-bold text-[#111827] truncate">
+                      {c.title}
+                    </h3>
+                    <p className="text-[11px] text-[#64748B]">
+                      {c.description} • ถึง {c.expiresAt}
+                    </p>
+                  </div>
+                  {c.shopId && (
+                    <button
+                      type="button"
+                      onClick={() => onApplyShopCoupon(c.shopId!, c.code)}
+                      className="shrink-0 rounded-full bg-[#1677FF] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      ใช้ที่ร้าน
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Favorite Shops */}

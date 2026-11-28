@@ -31,6 +31,9 @@ export default function LaundryApp() {
     "shop-ari",
     "shop-rama9",
   ]);
+  const [claimedCouponCodes, setClaimedCouponCodes] = useState<string[]>([
+    "ARI30",
+  ]);
   const [user, setUser] = useState<UserProfile>(INITIAL_USER_PROFILE);
   const [addresses, setAddresses] = useState<SavedAddress[]>(INITIAL_ADDRESSES);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
@@ -171,6 +174,25 @@ export default function LaundryApp() {
     }
   };
 
+  const handleClaimCoupon = (code: string, shopName: string) => {
+    setClaimedCouponCodes((prev) =>
+      prev.includes(code) ? prev : [...prev, code]
+    );
+    showToast(`เก็บคูปอง ${code} ของร้าน ${shopName} แล้ว`);
+  };
+
+  const handleApplyShopCoupon = (shopId: string, code: string) => {
+    setAppliedPromoCode(code);
+    if (cartShopId === shopId && cart.length > 0) {
+      setIsCartOpen(true);
+      showToast(`เลือกใช้คูปอง ${code} ในตะกร้าแล้ว`);
+    } else {
+      setSelectedShopId(shopId);
+      setActiveTab("explore");
+      showToast(`เลือกคูปอง ${code} แล้ว เพิ่มรายการผ้าของร้านนี้ได้เลย`);
+    }
+  };
+
   const handleAddAddress = (addr: Omit<SavedAddress, "id" | "isDefault">) => {
     setAddresses((prev) => [
       ...prev,
@@ -199,6 +221,9 @@ export default function LaundryApp() {
   const selectedShop = LAUNDRY_SHOPS.find((s) => s.id === selectedShopId);
   const favoriteShops = LAUNDRY_SHOPS.filter((s) =>
     favoriteShopIds.includes(s.id)
+  );
+  const claimedShopCoupons = LAUNDRY_SHOPS.flatMap((s) => s.coupons).filter(
+    (c) => claimedCouponCodes.includes(c.code)
   );
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -258,6 +283,9 @@ export default function LaundryApp() {
             shop={selectedShop}
             isFavorite={favoriteShopIds.includes(selectedShop.id)}
             onToggleFavorite={handleToggleFavorite}
+            claimedCouponCodes={claimedCouponCodes}
+            onClaimCoupon={handleClaimCoupon}
+            onApplyShopCoupon={handleApplyShopCoupon}
             cartShopId={cartShopId}
             cartShopName={cartShop?.name}
             cart={cart}
@@ -282,8 +310,10 @@ export default function LaundryApp() {
 
         {activeTab === "coupons" && (
           <CouponsView
+            claimedShopCoupons={claimedShopCoupons}
             favoriteShops={favoriteShops}
             onApplyCoupon={handleApplyCoupon}
+            onApplyShopCoupon={handleApplyShopCoupon}
             onSelectShop={(id) => {
               setSelectedShopId(id);
               setActiveTab("explore");
@@ -354,6 +384,7 @@ export default function LaundryApp() {
         onUpdateQuantity={handleUpdateQuantity}
         addresses={addresses}
         user={user}
+        claimedCouponCodes={claimedCouponCodes}
         appliedPromoCode={appliedPromoCode}
         onPromoCodeChange={setAppliedPromoCode}
         nextOrderId={`SK-2026-${String(nextOrderNum).padStart(4, "0")}`}
