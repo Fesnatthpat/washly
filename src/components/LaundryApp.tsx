@@ -195,7 +195,6 @@ export default function LaundryApp() {
     showToast("ลบที่อยู่แล้ว");
   };
 
-  const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
   const cartShop = LAUNDRY_SHOPS.find((s) => s.id === cartShopId);
   const selectedShop = LAUNDRY_SHOPS.find((s) => s.id === selectedShopId);
   const favoriteShops = LAUNDRY_SHOPS.filter((s) =>
@@ -223,7 +222,8 @@ export default function LaundryApp() {
           if (tab === "explore") setSelectedShopId(null);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
-        locationLabel={defaultAddress?.label ?? "พระราม 9"}
+        addresses={addresses}
+        onSelectAddress={handleSetDefaultAddress}
         activeOrdersCount={activeOrders.length}
         cartCount={cartCount}
         cartShopName={cartShop?.name}
@@ -239,7 +239,8 @@ export default function LaundryApp() {
         {activeTab === "explore" && !selectedShop && (
           <ExploreShopsView
             shops={LAUNDRY_SHOPS}
-            locationLabel={defaultAddress?.label ?? "พระราม 9"}
+            addresses={addresses}
+            onSelectAddress={handleSetDefaultAddress}
             favoriteShopIds={favoriteShopIds}
             onToggleFavorite={handleToggleFavorite}
             onSelectShop={(id) => {
@@ -253,6 +254,7 @@ export default function LaundryApp() {
 
         {activeTab === "explore" && selectedShop && (
           <ShopDetailView
+            key={selectedShop.id}
             shop={selectedShop}
             isFavorite={favoriteShopIds.includes(selectedShop.id)}
             onToggleFavorite={handleToggleFavorite}

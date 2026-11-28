@@ -2,22 +2,22 @@
 
 import { useState } from "react";
 import {
-  ChevronDown,
   Clock,
   Heart,
-  MapPin,
   Search,
   SlidersHorizontal,
   Star,
   Zap,
 } from "lucide-react";
 import { CATEGORY_FILTERS } from "@/lib/mock-data";
-import { LaundryShop, ServiceCategory } from "@/lib/types";
+import { LaundryShop, SavedAddress, ServiceCategory } from "@/lib/types";
 import PromoBannerCarousel from "./PromoBannerCarousel";
+import AddressDropdown from "./AddressDropdown";
 
 interface ExploreShopsViewProps {
   shops: LaundryShop[];
-  locationLabel: string;
+  addresses: SavedAddress[];
+  onSelectAddress: (id: string) => void;
   favoriteShopIds: string[];
   onToggleFavorite: (shopId: string) => void;
   onSelectShop: (shopId: string) => void;
@@ -29,7 +29,8 @@ type SortMode = "distance" | "rating" | "price";
 
 export default function ExploreShopsView({
   shops,
-  locationLabel,
+  addresses,
+  onSelectAddress,
   favoriteShopIds,
   onToggleFavorite,
   onSelectShop,
@@ -72,27 +73,13 @@ export default function ExploreShopsView({
       {/* Mobile Sticky Blue Top Header */}
       <header className="md:hidden sticky top-0 z-30 bg-[#1677FF] px-4 pt-3.5 pb-4 text-white shadow-xs">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <button
-            type="button"
-            onClick={onGoToProfile}
-            className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/18">
-              <MapPin className="h-4 w-4 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] text-blue-100 leading-none">
-                รับ-ส่งผ้าที่
-              </p>
-              <div className="flex items-center gap-1 mt-0.5">
-                <span className="text-sm font-bold truncate">
-                  {locationLabel}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-blue-100" />
-              </div>
-            </div>
-          </button>
-          <span className="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full">
+          <AddressDropdown
+            addresses={addresses}
+            onSelectAddress={onSelectAddress}
+            onManageAddresses={onGoToProfile}
+            variant="mobile"
+          />
+          <span className="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full shrink-0">
             ซักใกล้บ้าน
           </span>
         </div>

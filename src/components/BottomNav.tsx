@@ -1,20 +1,20 @@
 "use client";
 
 import {
-  ChevronDown,
   Home,
-  MapPin,
   Package,
   ShoppingBag,
   Ticket,
   User,
 } from "lucide-react";
-import { ActiveTab } from "@/lib/types";
+import { ActiveTab, SavedAddress } from "@/lib/types";
+import AddressDropdown from "./AddressDropdown";
 
 interface BottomNavProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
-  locationLabel: string;
+  addresses: SavedAddress[];
+  onSelectAddress: (id: string) => void;
   activeOrdersCount: number;
   cartCount: number;
   cartShopName?: string;
@@ -32,7 +32,8 @@ const TABS: { id: ActiveTab; label: string; icon: typeof Home }[] = [
 export default function BottomNav({
   activeTab,
   onTabChange,
-  locationLabel,
+  addresses,
+  onSelectAddress,
   activeOrdersCount,
   cartCount,
   cartShopName,
@@ -58,18 +59,12 @@ export default function BottomNav({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onTabChange("profile")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F6FC] px-3.5 py-1.5 text-xs text-[#334155] hover:bg-[#E5F0FF] transition-colors cursor-pointer"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#1677FF]" />
-              <span className="text-[#64748B]">รับ-ส่งที่:</span>
-              <span className="font-semibold text-[#111827]">
-                {locationLabel}
-              </span>
-              <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
-            </button>
+            <AddressDropdown
+              addresses={addresses}
+              onSelectAddress={onSelectAddress}
+              onManageAddresses={() => onTabChange("profile")}
+              variant="desktop"
+            />
           </div>
 
           <nav className="flex items-center gap-6">
