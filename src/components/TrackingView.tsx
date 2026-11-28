@@ -5,7 +5,7 @@ import {
   Check,
   Clock,
   FastForward,
-  MapPin,
+  MessageCircle,
   Package,
   Phone,
   RotateCcw,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ORDER_STEPS_META } from "@/lib/mock-data";
 import { Order } from "@/lib/types";
+import RiderChatDrawer, { ChatMessage } from "./RiderChatDrawer";
 
 interface TrackingViewProps {
   orders: Order[];
@@ -34,12 +35,95 @@ export default function TrackingView({
   const [ratingDrafts, setRatingDrafts] = useState<
     Record<string, { stars: number; comment: string }>
   >({});
+  const [chatOrderId, setChatOrderId] = useState<string | null>(null);
+  const [chatInitialCall, setChatInitialCall] = useState(false);
+  const [chatMap, setChatMap] = useState<Record<string, ChatMessage[]>>({
+    "SK-2026-0842": [
+      {
+        id: "m-init-1",
+        sender: "rider",
+        text: "สวัสดีครับคุณณัฐพล ผมสมชายครับ ตอนนี้ผ้ากำลังรีดไอน้ำอยู่ที่ร้านบ้านผ้าหอม เสร็จแล้วจะรีบนำไปส่งตามรอบ 17:00 - 19:00 น. นะครับ",
+        time: "00:36",
+      },
+    ],
+  });
 
   const activeOrders = orders.filter((o) => o.status !== "completed");
   const pastOrders = orders.filter((o) => o.status === "completed");
 
+  const getOrderMessages = (order: Order): ChatMessage[] => {
+    if (chatMap[order.id]) return chatMap[order.id];
+    return [
+      {
+        id: `init-${order.id}`,
+        sender: "rider",
+        text: `สวัสดีครับคุณณัฐพล ผม${order.rider?.name ?? "ไรเดอร์"} รับดูแลการจัดส่งออเดอร์ #${order.id} จากร้าน ${order.shopName} ครับ มีอะไรเพิ่มเติมทักแชทหรือกดโทรหาผมได้เลยนะครับ`,
+        time: "เมื่อสักครู่",
+      },
+    ];
+  };
+
+  const handleSendRiderMessage = (orderId: string, text: string) => {
+    const order = orders.find((o) => o.id === orderId);
+    const nowTime = new Date().toLocaleTimeString("th-TH", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: "customer",
+      text,
+      time: nowTime,
+    };
+
+    setChatMap((prev) => {
+      const existing =
+        prev[orderId] ?? (order ? getOrderMessages(order) : []);
+      return { ...prev, [orderId]: [...existing, userMsg] };
+    });
+
+    // Context-aware rider reply simulation
+    let replyText =
+      "รับทราบครับคุณลูกค้า เดี๋ยวผมดูแลให้เรียบร้อยเลยครับ";
+    if (text.includes("นิติ")) {
+      replyText =
+        "ได้เลยครับ เดี๋ยวผมนำไปฝากไว้ที่เคาน์เตอร์นิติบุคคลแล้วถ่ายรูปแจ้งในแชทนะครับ";
+    } else if (text.includes("โทร")) {
+      replyText = "รับทราบครับ ถึงหน้าอาคารแล้วผมจะรีบโทรแจ้งทันทีครับ";
+    } else if (text.includes("ล็อบบี้") || text.includes("ลงไปรับ")) {
+      replyText = "โอเคครับ ผมรออยู่ตรงจุด Drop-off หน้าล็อบบี้นะครับ";
+    } else if (text.includes("เลื่อน") || text.includes("นาที")) {
+      replyText = "ไม่มีปัญหาครับ สะดวกตอนไหนทักบอกได้เลยครับผม";
+    }
+
+    setTimeout(() => {
+      const replyTime = new Date().toLocaleTimeString("th-TH", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      setChatMap((prev) => {
+        const current = prev[orderId] ?? [];
+        return {
+          ...prev,
+          [orderId]: [
+            ...current,
+            {
+              id: `r-${Date.now()}`,
+              sender: "rider",
+              text: replyText,
+              time: replyTime,
+            },
+          ],
+        };
+      });
+    }, 850);
+  };
+
+  const activeChatOrder = orders.find((o) => o.id === chatOrderId);
+
   return (
-    <div className="animate-fade pb-8">
+    <div className="pb-8">
       {/* Mobile Sticky Top Header */}
       <header className="md:hidden sticky top-0 z-30 border-b border-[#E6EDF5] bg-white px-4 pt-4 pb-3 space-y-3">
         <h1 className="text-lg font-bold text-[#111827]">ออเดอร์ของฉัน</h1>
@@ -237,30 +321,92 @@ export default function TrackingView({
                         </div>
                       </div>
 
-                      {/* Rider & Address */}
-                      {order.rider && (
-                        <div className="flex items-center justify-between rounded-xl border border-[#E6EDF5] p-2.5">
+                      {/* Rider & Address + Chat & Call Actions (Unlocked only after rider accepts) */}
+                      {order.status === "confirmed" ? (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-3">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EDF5FF] text-[#1677FF]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#64748B]">
                               <Truck className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-[#111827] truncate">
-                                {order.rider.name} ★ {order.rider.rating}
+                              <p className="text-xs font-bold text-[#334155]">
+                                กำลังรอไรเดอร์รับงาน...
                               </p>
-                              <p className="text-[11px] text-[#64748B] truncate">
-                                {order.rider.plate} • {order.addressLabel}
+                              <p className="text-[11px] text-[#64748B]">
+                                สามารถแชทและโทรหาไรเดอร์ได้เมื่อไรเดอร์รับงานแล้ว
                               </p>
                             </div>
                           </div>
-                          <a
-                            href={`tel:${order.rider.phone}`}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1677FF] text-white"
-                            aria-label="โทรหาไรเดอร์"
-                          >
-                            <Phone className="h-3.5 w-3.5" />
-                          </a>
+
+                          <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                            <button
+                              type="button"
+                              disabled
+                              className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94A3B8] cursor-not-allowed"
+                              title="รอไรเดอร์รับงานก่อนจึงจะแชทได้"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              <span>แชท</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled
+                              className="inline-flex items-center gap-1 rounded-full bg-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-white cursor-not-allowed"
+                              title="รอไรเดอร์รับงานก่อนจึงจะโทรได้"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              <span>โทร</span>
+                            </button>
+                          </div>
                         </div>
+                      ) : (
+                        order.rider && (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E6EDF5] bg-[#FAFCFF] p-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDF5FF] text-[#1677FF]">
+                                <Truck className="h-4 w-4" />
+                                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-[#111827] truncate">
+                                  {order.rider.name}{" "}
+                                  <span className="font-semibold text-amber-500">
+                                    ★ {order.rider.rating}
+                                  </span>
+                                </p>
+                                <p className="text-[11px] text-[#64748B] truncate">
+                                  {order.rider.plate} • {order.addressLabel}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setChatInitialCall(false);
+                                  setChatOrderId(order.id);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1677FF] hover:bg-[#EDF5FF] active:scale-95 transition-all cursor-pointer"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                <span>แชท</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setChatInitialCall(true);
+                                  setChatOrderId(order.id);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full bg-[#1677FF] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0958D9] active:scale-95 transition-all cursor-pointer"
+                                aria-label="โทรหาไรเดอร์"
+                              >
+                                <Phone className="h-3.5 w-3.5" />
+                                <span>โทร</span>
+                              </button>
+                            </div>
+                          </div>
+                        )
                       )}
                     </div>
                   </div>
@@ -407,15 +553,24 @@ export default function TrackingView({
                     </div>
                   )}
 
-                  <div className="hidden">
-                    <MapPin />
-                  </div>
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {/* Rider Chat & Call Drawer */}
+      {activeChatOrder && (
+        <RiderChatDrawer
+          key={`${activeChatOrder.id}-${chatInitialCall ? "call" : "chat"}`}
+          order={activeChatOrder}
+          initialCallMode={chatInitialCall}
+          messages={getOrderMessages(activeChatOrder)}
+          onSendMessage={handleSendRiderMessage}
+          onClose={() => setChatOrderId(null)}
+        />
+      )}
     </div>
   );
 }
