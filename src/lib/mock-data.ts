@@ -33,6 +33,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.9,
     reviewCount: 248,
     coverImage: "/shops/shop-ari.jpg",
+    gallery: [
+      { url: "/shops/shop-ari.jpg", caption: "บรรยากาศหน้าร้าน บ้านผ้าหอม อารีย์" },
+      { url: "/shops/gallery-fold.jpg", caption: "พับผ้าเรียงตามชนิดใส่ถุงผ้ากันฝุ่น" },
+      { url: "/shops/gallery-machines.jpg", caption: "เครื่องซักอบแยกถังส่วนตัวทุกออเดอร์" },
+      { url: "/shops/gallery-iron.jpg", caption: "โซนรีดไอน้ำถนอมผ้าลินินและเชิ้ต" },
+      { url: "/shops/gallery-counter.jpg", caption: "เคาน์เตอร์รับ-ส่งและน้ำยาออร์แกนิก" },
+    ],
     tagline: "ซักแยกถังส่วนตัว ใช้น้ำยาออร์แกนิกอ่อนโยนต่อผิวแพ้ง่าย",
     story:
       "ร้านซักอบพับขนาดอบอุ่นย่านอารีย์ที่ตั้งใจดูแลผ้าเหมือนซักเองที่บ้าน เราใช้น้ำยาซักผ้าสูตร Plant-based ไร้สารฟอกขาว และอบอุณหภูมิพอดีเพื่อให้ผ้าคอตตอนและลินินยังคงสัมผัสนุ่มสบาย",
@@ -120,6 +127,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.9,
     reviewCount: 182,
     coverImage: "/shops/shop-thonglor.jpg",
+    gallery: [
+      { url: "/shops/shop-thonglor.jpg", caption: "สตูดิโอซักแห้ง อาเตอลิเยร์ เพรส ทองหล่อ" },
+      { url: "/shops/gallery-iron.jpg", caption: "งานรีดไอน้ำขึ้นทรงเสื้อเชิ้ตและสูท" },
+      { url: "/shops/gallery-counter.jpg", caption: "ถุงคลุมสูทผ้าฝ้ายพร้อมจัดส่งถึงบ้าน" },
+      { url: "/shops/gallery-fold.jpg", caption: "การคัดแยกและพับถนอมผ้าเนื้อละเอียด" },
+      { url: "/shops/gallery-machines.jpg", caption: "ระบบเครื่องซักแห้งมาตรฐานยุโรป" },
+    ],
     tagline: "ซักแห้งสูท ผ้าไหม แคชเมียร์ และชุดราตรี โดยช่างประสบการณ์ 18 ปี",
     story:
       "สตูดิโอซักแห้งเฉพาะทางสำหรับเสื้อผ้าที่ต้องการการดูแลระดับสูง ใช้น้ำยาซักแห้งเกรดยุโรปไร้กลิ่นสารเคมีตกค้าง พร้อมตรวจเช็คกระดุม ตะเข็บ และขึ้นทรงด้วยหุ่นเป่าไอน้ำทุกชุด",
@@ -199,6 +213,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.8,
     reviewCount: 412,
     coverImage: "/shops/shop-rama9.jpg",
+    gallery: [
+      { url: "/shops/shop-rama9.jpg", caption: "หน้าร้านซักสบาย วอชบาร์ พระราม 9" },
+      { url: "/shops/gallery-machines.jpg", caption: "เครื่องซักอุตสาหกรรมระบบโอโซนฆ่าเชื้อ" },
+      { url: "/shops/gallery-fold.jpg", caption: "พับเรียบร้อยพร้อมหิ้วเข้าตู้ทันที" },
+      { url: "/shops/gallery-counter.jpg", caption: "จุดแพ็คถุงซีลเตรียมส่งด่วน 6 ชม." },
+      { url: "/shops/gallery-iron.jpg", caption: "โซนรีดไอน้ำและแขวนผ้าพร้อมส่ง" },
+    ],
     tagline: "ซักอบด่วนเสร็จไวใน 6 ชม. ใกล้คอนโดพระราม 9 เปิดรับ-ส่งถึงเที่ยงคืน",
     story:
       "ร้านซักอบสมัยใหม่ใจกลางพระราม 9 เครื่องซักอุตสาหกรรมระบบโอโซนฆ่าเชื้อทุกถัง เหมาะสำหรับคนทำงานและชาวคอนโดที่ต้องการความรวดเร็ว สะอาด และส่งผ้าคืนได้แม้ช่วงดึก",
@@ -269,6 +290,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.9,
     reviewCount: 315,
     coverImage: "/shops/shop-siam.jpg",
+    gallery: [
+      { url: "/shops/shop-siam.jpg", caption: "โต๊ะขัดมือและดูแลเครื่องหนัง สยามสแควร์" },
+      { url: "/shops/gallery-counter.jpg", caption: "เคาน์เตอร์ตรวจรับและส่งคืนพร้อมถุงกันฝุ่น" },
+      { url: "/shops/gallery-fold.jpg", caption: "อุปกรณ์ทำความสะอาดและผ้าไมโครไฟเบอร์" },
+      { url: "/shops/gallery-machines.jpg", caption: "ตู้อบโอโซนฆ่าเชื้อและลดกลิ่นอับ" },
+      { url: "/shops/gallery-iron.jpg", caption: "โซนดูแลงานผ้าและเครื่องแต่งกายเพิ่มเติม" },
+    ],
     tagline: "สปารองเท้าผ้าใบ หนังกลับ และกระเป๋าหนังด้วยมือทุกขั้นตอน",
     story:
       "เวิร์กช็อปดูแลรองเท้าและเครื่องหนังโดยช่างฝีมือ ใช้แปรงขนม้าธรรมชาติและน้ำยาทำความสะอาดเฉพาะพื้นผิว (หนังแท้ หนังกลับ ผ้าถัก Knit) พร้อมถ่ายรูปก่อน-หลังให้ลูกค้าตรวจก่อนจัดส่ง",
@@ -339,6 +367,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.8,
     reviewCount: 164,
     coverImage: "/shops/shop-sukhumvit.jpg",
+    gallery: [
+      { url: "/shops/shop-sukhumvit.jpg", caption: "สตูดิโอเครื่องนอน นุ่มนวล สุขุมวิท 39" },
+      { url: "/shops/gallery-fold.jpg", caption: "พับชุดผ้าปูและปลอกหมอนสไตล์โรงแรม" },
+      { url: "/shops/gallery-machines.jpg", caption: "เครื่องซักถังใหญ่ 30 กก. อบร้อนฆ่าไรฝุ่น" },
+      { url: "/shops/gallery-counter.jpg", caption: "บรรจุถุงซีลสะอาดพร้อมจัดส่งถึงคอนโด" },
+      { url: "/shops/gallery-iron.jpg", caption: "งานรีดเรียบชุดเครื่องนอนและผ้าม่าน" },
+    ],
     tagline: "เชี่ยวชาญซักผ้านวม หมอนขนเป็ด เครื่องนอน และผ้าม่าน ระดับโรงแรม",
     story:
       "ศูนย์ซักเครื่องนอนขนาดใหญ่โดยเฉพาะ แยกเครื่องซักสำหรับผ้านวมและหมอนขนเป็ด เพื่อไม่ให้ใยผ้าจับตัวเป็นก้อน อบด้วยระบบควบคุมความชื้นและน้ำหอมกลิ่นชาขาวอ่อนๆ สไตล์โรงแรม",
@@ -409,6 +444,13 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     rating: 4.7,
     reviewCount: 529,
     coverImage: "/shops/shop-ratchada.jpg",
+    gallery: [
+      { url: "/shops/shop-ratchada.jpg", caption: "มุมรีดผ้าโฮมเมด ป้าศรี รัชดา ซอย 7" },
+      { url: "/shops/gallery-iron.jpg", caption: "เสื้อเชิ้ตทำงานรีดเรียบเนี๊ยบพร้อมใส่" },
+      { url: "/shops/gallery-fold.jpg", caption: "พับผ้าใส่เล่นแยกเป็นระเบียบทุกออเดอร์" },
+      { url: "/shops/gallery-counter.jpg", caption: "จุดตรวจเช็คกระดุมและแพ็คถุงก่อนส่งคืน" },
+      { url: "/shops/gallery-machines.jpg", caption: "เครื่องซักสะอาด แยกถังทุกบ้าน" },
+    ],
     tagline: "ขวัญใจชาวออฟฟิศรัชดา-พระราม 9 รีดเนี๊ยบ ราคากันเอง ใส่ใจเหมือนคนในบ้าน",
     story:
       "ร้านซักรีดครอบครัวที่เปิดให้บริการย่านรัชดามากว่า 12 ปี ขึ้นชื่อเรื่องความประณีตในการรีดเสื้อเชิ้ต กางเกงสแล็ค และชุดยูนิฟอร์ม เช็คกระดุมหลุดซ่อมให้ฟรีทุกครั้งก่อนส่งคืน",
@@ -522,9 +564,9 @@ export const ORDER_STEPS_META: {
   },
   {
     key: "pickup",
-    label: "ไรเดอร์รับผ้าแล้ว",
-    shortLabel: "รับผ้า",
-    desc: "รับถุงผ้าเรียบร้อย กำลังนำไปส่งที่หน้าร้าน",
+    label: "ไรเดอร์รับงานแล้ว",
+    shortLabel: "รับงาน",
+    desc: "ไรเดอร์ยืนยันรับงานและกำลังเข้ารับผ้า (สามารถแชทหรือโทรได้แล้ว)",
   },
   {
     key: "sorting",

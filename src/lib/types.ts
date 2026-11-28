@@ -41,6 +41,7 @@ export interface LaundryShop {
   rating: number;
   reviewCount: number;
   coverImage: string;
+  gallery: { url: string; caption: string }[];
   tagline: string;
   story: string;
   openHours: string;
