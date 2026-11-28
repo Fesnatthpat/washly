@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   Heart,
@@ -16,6 +19,7 @@ import {
   ShoppingBag,
   Star,
   Truck,
+  X,
 } from "lucide-react";
 import { CartItem, LaundryShop } from "@/lib/types";
 
@@ -42,6 +46,54 @@ export default function ShopDetailView({
   onUpdateQuantity,
   onOpenCart,
 }: ShopDetailViewProps) {
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const photos =
+    shop.gallery && shop.gallery.length > 0
+      ? shop.gallery
+      : [{ url: shop.coverImage, caption: shop.name }];
+  const currentPhoto = photos[activePhotoIdx] ?? photos[0];
+
+  const goPrevPhoto = () => {
+    setActivePhotoIdx((prev) => (prev - 1 + photos.length) % photos.length);
+  };
+
+  const goNextPhoto = () => {
+    setActivePhotoIdx((prev) => (prev + 1) % photos.length);
+  };
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsLightboxOpen(false);
+      if (e.key === "ArrowLeft") {
+        setActivePhotoIdx((prev) => (prev - 1 + photos.length) % photos.length);
+      }
+      if (e.key === "ArrowRight") {
+        setActivePhotoIdx((prev) => (prev + 1) % photos.length);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isLightboxOpen, photos.length]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current !== null) {
+      const diff = touchStartX.current - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) goNextPhoto();
+        else goPrevPhoto();
+      }
+    }
+    touchStartX.current = null;
+  };
+
   const isCartFromThisShop = cartShopId === shop.id;
   const isCartFromOtherShop =
     cart.length > 0 && cartShopId !== null && cartShopId !== shop.id;
@@ -65,7 +117,7 @@ export default function ShopDetailView({
   );
 
   return (
-    <div className="animate-fade pb-12">
+    <div className="pb-12">
       {/* Desktop Back Bar */}
       <div className="hidden md:flex mx-auto max-w-6xl items-center justify-between px-6 pt-6 pb-4">
         <button
@@ -90,14 +142,19 @@ export default function ShopDetailView({
         </button>
       </div>
 
-      {/* Mobile Full-bleed Photo Header */}
-      <div className="md:hidden relative h-56 w-full bg-slate-200">
+      {/* Mobile Full-bleed Swipeable Photo Header */}
+      <div
+        className="md:hidden relative h-60 w-full bg-slate-200 select-none"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <img
-          src={shop.coverImage}
-          alt={shop.name}
-          className="h-full w-full object-cover"
+          src={currentPhoto.url}
+          alt={currentPhoto.caption}
+          onClick={() => setIsLightboxOpen(true)}
+          className="h-full w-full object-cover cursor-pointer"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25" />
         <div className="absolute inset-x-4 top-4 flex items-center justify-between">
           <button
             type="button"
@@ -123,25 +180,100 @@ export default function ShopDetailView({
         <span className="absolute bottom-8 left-4 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
           {shop.neighborhood} • ห่าง {shop.distanceKm} กม.
         </span>
+        <span className="absolute bottom-8 right-4 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+          {activePhotoIdx + 1} / {photos.length}
+        </span>
       </div>
 
       {/* Responsive Body */}
       <div className="mx-auto max-w-6xl md:px-6">
-        <div className="relative -mt-5 md:mt-0 rounded-t-3xl md:rounded-none bg-white md:bg-transparent px-4 pt-5 md:p-0">
+        <div className="relative -mt-5 md:mt-0 rounded-t-3xl md:rounded-none bg-white md:bg-transparent px-4 pt-4 md:p-0">
+          {/* Mobile 5-Photo Thumbnail Strip */}
+          <div className="md:hidden grid grid-cols-5 gap-1.5 mb-4">
+            {photos.map((photo, idx) => (
+              <button
+                key={`${photo.url}-${idx}`}
+                type="button"
+                onClick={() => setActivePhotoIdx(idx)}
+                className={`relative aspect-[4/3] overflow-hidden rounded-lg transition-all cursor-pointer ${
+                  idx === activePhotoIdx
+                    ? "ring-2 ring-[#1677FF] ring-offset-1"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.caption}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+
           <div className="grid gap-7 lg:grid-cols-12 items-start">
             {/* Left / Main Column */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Desktop Showcase Card */}
+              {/* Desktop Showcase Card with 5-Photo Interactive Gallery */}
               <div className="md:rounded-3xl md:border md:border-[#E6EDF5] md:bg-white md:overflow-hidden md:shadow-2xs">
-                <div className="hidden md:block relative aspect-[16/9] w-full bg-slate-100">
-                  <img
-                    src={shop.coverImage}
-                    alt={shop.name}
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute bottom-4 left-4 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
-                    {shop.neighborhood} • ห่าง {shop.distanceKm} กม.
-                  </span>
+                <div className="hidden md:block">
+                  <div className="group relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
+                    <img
+                      src={currentPhoto.url}
+                      alt={currentPhoto.caption}
+                      onClick={() => setIsLightboxOpen(true)}
+                      className="h-full w-full object-cover cursor-zoom-in transition-all duration-300"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
+
+                    {/* Prev / Next Arrows */}
+                    <button
+                      type="button"
+                      onClick={goPrevPhoto}
+                      aria-label="รูปก่อนหน้า"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/88 text-[#111827] shadow-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-all cursor-pointer"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNextPhoto}
+                      aria-label="รูปถัดไป"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/88 text-[#111827] shadow-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-all cursor-pointer"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+
+                    <div className="absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
+                        {currentPhoto.caption}
+                      </span>
+                      <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+                        {activePhotoIdx + 1} / {photos.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Desktop 5-Thumbnail Selector Strip */}
+                  <div className="grid grid-cols-5 gap-2.5 bg-[#F8FAFC] p-3 border-b border-[#EEF3F8]">
+                    {photos.map((photo, idx) => (
+                      <button
+                        key={`${photo.url}-${idx}`}
+                        type="button"
+                        onClick={() => setActivePhotoIdx(idx)}
+                        className={`relative aspect-[4/3] overflow-hidden rounded-xl transition-all cursor-pointer ${
+                          idx === activePhotoIdx
+                            ? "ring-2 ring-[#1677FF] ring-offset-2"
+                            : "opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={photo.url}
+                          alt={photo.caption}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="md:p-6 space-y-3">
@@ -516,6 +648,90 @@ export default function ShopDetailView({
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Photo Lightbox */}
+      {isLightboxOpen && (
+        <div
+          onClick={() => setIsLightboxOpen(false)}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-xs"
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsLightboxOpen(false);
+            }}
+            aria-label="ปิดหน้าต่างรูปภาพ"
+            className="fixed right-5 top-5 z-[110] inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#111827] shadow-lg hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+            <span>ปิด</span>
+          </button>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl flex items-center justify-center"
+          >
+            <button
+              type="button"
+              onClick={goPrevPhoto}
+              aria-label="รูปก่อนหน้า"
+              className="absolute left-2 sm:-left-12 flex h-10 w-10 items-center justify-center rounded-full bg-white/18 text-white hover:bg-white/30 cursor-pointer"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
+            <img
+              src={currentPhoto.url}
+              alt={currentPhoto.caption}
+              className="max-h-[72vh] w-auto rounded-2xl object-contain shadow-2xl"
+            />
+
+            <button
+              type="button"
+              onClick={goNextPhoto}
+              aria-label="รูปถัดไป"
+              className="absolute right-2 sm:-right-12 flex h-10 w-10 items-center justify-center rounded-full bg-white/18 text-white hover:bg-white/30 cursor-pointer"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </div>
+
+          <p
+            onClick={(e) => e.stopPropagation()}
+            className="mt-4 text-sm font-medium text-white text-center"
+          >
+            {currentPhoto.caption}{" "}
+            <span className="text-white/60 ml-2">
+              ({activePhotoIdx + 1} / {photos.length})
+            </span>
+          </p>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-4 flex gap-2 overflow-x-auto max-w-full pb-1"
+          >
+            {photos.map((photo, idx) => (
+              <button
+                key={`lb-${photo.url}-${idx}`}
+                type="button"
+                onClick={() => setActivePhotoIdx(idx)}
+                className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg transition-all cursor-pointer ${
+                  idx === activePhotoIdx
+                    ? "ring-2 ring-[#38BDF8] opacity-100"
+                    : "opacity-50 hover:opacity-90"
+                }`}
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.caption}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
