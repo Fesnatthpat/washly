@@ -32,6 +32,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 1.2,
     rating: 4.9,
     reviewCount: 248,
+    usageCount: 1620,
     coverImage: "/shops/shop-ari.jpg",
     gallery: [
       { url: "/shops/shop-ari.jpg", caption: "บรรยากาศหน้าร้าน บ้านผ้าหอม อารีย์" },
@@ -93,6 +94,31 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         turnaroundHours: 36,
       },
     ],
+    coupons: [
+      {
+        code: "ARI30",
+        title: "ลด ฿30 เฉพาะร้านบ้านผ้าหอม",
+        description: "เมื่อสั่งซักครบ ฿200 ขึ้นไป",
+        type: "fixed",
+        value: 30,
+        minSpend: 200,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-ari",
+        shopName: "บ้านผ้าหอม สตูดิโอ",
+      },
+      {
+        code: "ARIORG10",
+        title: "ลด 10% น้ำยาออร์แกนิก",
+        description: "ขั้นต่ำ ฿300 ลดสูงสุด ฿80",
+        type: "percent",
+        value: 10,
+        minSpend: 300,
+        maxDiscount: 80,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-ari",
+        shopName: "บ้านผ้าหอม สตูดิโอ",
+      },
+    ],
     reviews: [
       {
         id: "rev-ari-1",
@@ -126,6 +152,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 3.4,
     rating: 4.9,
     reviewCount: 182,
+    usageCount: 1180,
     coverImage: "/shops/shop-thonglor.jpg",
     gallery: [
       { url: "/shops/shop-thonglor.jpg", caption: "สตูดิโอซักแห้ง อาเตอลิเยร์ เพรส ทองหล่อ" },
@@ -187,6 +214,30 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         turnaroundHours: 24,
       },
     ],
+    coupons: [
+      {
+        code: "SUIT50",
+        title: "ลด ฿50 ซักแห้งสูท & เดรส",
+        description: "เมื่อสั่งครบ ฿300 เฉพาะอาเตอลิเยร์ เพรส",
+        type: "fixed",
+        value: 50,
+        minSpend: 300,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-thonglor",
+        shopName: "อาเตอลิเยร์ เพรส",
+      },
+      {
+        code: "TLFREE",
+        title: "ส่งฟรีพิเศษย่านทองหล่อ",
+        description: "ฟรีค่าส่ง ฿50 เมื่อสั่งครบ ฿250",
+        type: "free_delivery",
+        value: 50,
+        minSpend: 250,
+        expiresAt: "20 ธ.ค. 2569",
+        shopId: "shop-thonglor",
+        shopName: "อาเตอลิเยร์ เพรส",
+      },
+    ],
     reviews: [
       {
         id: "rev-tl-1",
@@ -212,6 +263,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 0.6,
     rating: 4.8,
     reviewCount: 412,
+    usageCount: 2850,
     coverImage: "/shops/shop-rama9.jpg",
     gallery: [
       { url: "/shops/shop-rama9.jpg", caption: "หน้าร้านซักสบาย วอชบาร์ พระราม 9" },
@@ -264,6 +316,31 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         turnaroundHours: 24,
       },
     ],
+    coupons: [
+      {
+        code: "RAMA20",
+        title: "ลดทันที ฿20 ชาวพระราม 9",
+        description: "เมื่อสั่งซักครบ ฿150 ขึ้นไป",
+        type: "fixed",
+        value: 20,
+        minSpend: 150,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-rama9",
+        shopName: "ซักสบาย วอชบาร์",
+      },
+      {
+        code: "R9FAST",
+        title: "ลด 12% ซักอบด่วน",
+        description: "ขั้นต่ำ ฿200 ลดสูงสุด ฿60",
+        type: "percent",
+        value: 12,
+        minSpend: 200,
+        maxDiscount: 60,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-rama9",
+        shopName: "ซักสบาย วอชบาร์",
+      },
+    ],
     reviews: [
       {
         id: "rev-r9-1",
@@ -289,6 +366,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 4.1,
     rating: 4.9,
     reviewCount: 315,
+    usageCount: 1940,
     coverImage: "/shops/shop-siam.jpg",
     gallery: [
       { url: "/shops/shop-siam.jpg", caption: "โต๊ะขัดมือและดูแลเครื่องหนัง สยามสแควร์" },
@@ -341,6 +419,31 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         turnaroundHours: 72,
       },
     ],
+    coupons: [
+      {
+        code: "KICKS50",
+        title: "ลด ฿50 สปารองเท้าคู่โปรด",
+        description: "เมื่อสั่งครบ ฿250 เฉพาะคลีนคิกส์",
+        type: "fixed",
+        value: 50,
+        minSpend: 250,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-siam",
+        shopName: "คลีนคิกส์ & เลเธอร์แล็บ",
+      },
+      {
+        code: "SMLOVE10",
+        title: "ลด 10% เมื่อส่งทำ 2 คู่ขึ้นไป",
+        description: "ขั้นต่ำ ฿450 ลดสูงสุด ฿100",
+        type: "percent",
+        value: 10,
+        minSpend: 450,
+        maxDiscount: 100,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-siam",
+        shopName: "คลีนคิกส์ & เลเธอร์แล็บ",
+      },
+    ],
     reviews: [
       {
         id: "rev-sm-1",
@@ -366,6 +469,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 2.8,
     rating: 4.8,
     reviewCount: 164,
+    usageCount: 980,
     coverImage: "/shops/shop-sukhumvit.jpg",
     gallery: [
       { url: "/shops/shop-sukhumvit.jpg", caption: "สตูดิโอเครื่องนอน นุ่มนวล สุขุมวิท 39" },
@@ -418,6 +522,30 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         turnaroundHours: 48,
       },
     ],
+    coupons: [
+      {
+        code: "BED40",
+        title: "ลด ฿40 ซักผ้านวม & เครื่องนอน",
+        description: "เมื่อสั่งครบ ฿220 เฉพาะนุ่มนวล เบดดิ้ง",
+        type: "fixed",
+        value: 40,
+        minSpend: 220,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-sukhumvit",
+        shopName: "นุ่มนวล เบดดิ้ง แคร์",
+      },
+      {
+        code: "SKFREE",
+        title: "รับ-ส่งผ้านวมฟรีถึงห้อง",
+        description: "ฟรีค่าส่ง ฿40 เมื่อสั่งครบ ฿200",
+        type: "free_delivery",
+        value: 40,
+        minSpend: 200,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-sukhumvit",
+        shopName: "นุ่มนวล เบดดิ้ง แคร์",
+      },
+    ],
     reviews: [
       {
         id: "rev-sk-1",
@@ -443,6 +571,7 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
     distanceKm: 0.9,
     rating: 4.7,
     reviewCount: 529,
+    usageCount: 3420,
     coverImage: "/shops/shop-ratchada.jpg",
     gallery: [
       { url: "/shops/shop-ratchada.jpg", caption: "มุมรีดผ้าโฮมเมด ป้าศรี รัชดา ซอย 7" },
@@ -502,6 +631,30 @@ export const LAUNDRY_SHOPS: LaundryShop[] = [
         price: 50,
         unit: "กก.",
         turnaroundHours: 24,
+      },
+    ],
+    coupons: [
+      {
+        code: "PASRI15",
+        title: "ลด ฿15 ชุดทำงานป้าศรี",
+        description: "เมื่อสั่งซักรีดครบ ฿100 ขึ้นไป",
+        type: "fixed",
+        value: 15,
+        minSpend: 100,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-ratchada",
+        shopName: "ป้าศรี ซักรีดโฮมเมด",
+      },
+      {
+        code: "PASRI35",
+        title: "ลด ฿35 เหมาซักรีดรายสัปดาห์",
+        description: "เมื่อสั่งครบ ฿200 เฉพาะร้านป้าศรี",
+        type: "fixed",
+        value: 35,
+        minSpend: 200,
+        expiresAt: "31 ธ.ค. 2569",
+        shopId: "shop-ratchada",
+        shopName: "ป้าศรี ซักรีดโฮมเมด",
       },
     ],
     reviews: [

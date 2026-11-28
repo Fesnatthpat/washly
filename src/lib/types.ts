@@ -40,6 +40,7 @@ export interface LaundryShop {
   distanceKm: number;
   rating: number;
   reviewCount: number;
+  usageCount: number;
   coverImage: string;
   gallery: { url: string; caption: string }[];
   tagline: string;
@@ -55,6 +56,7 @@ export interface LaundryShop {
   categories: Exclude<ServiceCategory, "all">[];
   highlights: string[];
   services: ShopService[];
+  coupons: PromoCoupon[];
   reviews: ShopReview[];
 }
 
@@ -139,6 +141,8 @@ export interface PromoCoupon {
   minSpend: number;
   maxDiscount?: number;
   expiresAt: string;
+  shopId?: string;
+  shopName?: string;
 }
 
 export interface UserProfile {
